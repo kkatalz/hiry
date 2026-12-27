@@ -4,6 +4,8 @@ import { getPublicTags, searchPublicVacancies } from '@/lib/vacanciesApi';
 import { TimeCommitment } from '@/types/vacancy';
 import { VacancyFilters } from '@/components/VacancyFilters';
 import Link from 'next/link';
+import { SaveVacancyButton } from '@/components/SaveVacancyButton';
+import { readSavedVacancyIds } from '@/lib/savedVacancies';
 
 export const metadata: Metadata = {
   title: 'Open Positions',
@@ -48,7 +50,7 @@ export default async function VacanciesPage({
     (item) => item === query.commitment,
   );
 
-  const [vacanciesResult, availableTags] = await Promise.all([
+  const [vacanciesResult, availableTags, savedIds] = await Promise.all([
     searchPublicVacancies({
       name: query.name?.trim() || undefined,
       tags: query.tag ? [query.tag] : undefined,
@@ -57,7 +59,10 @@ export default async function VacanciesPage({
       limit: 10,
     }),
     getPublicTags(),
+    readSavedVacancyIds(),
   ]);
+
+  const savedIdSet = new Set(savedIds);
 
   return (
     <section className='space-y-6'>
@@ -79,7 +84,16 @@ export default async function VacanciesPage({
       ) : (
         <div className='space-y-4'>
           {vacanciesResult.data.map((vacancy) => (
-            <VacancyCard key={vacancy.id} vacancy={vacancy} />
+            <VacancyCard
+              key={vacancy.id}
+              vacancy={vacancy}
+              actionSlot={
+                <SaveVacancyButton
+                  vacancyId={vacancy.id}
+                  isSaved={savedIdSet.has(vacancy.id)}
+                />
+              }
+            />
           ))}
         </div>
       )}
