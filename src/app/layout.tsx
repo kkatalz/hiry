@@ -29,9 +29,6 @@ export default function RootLayout({
               Hiring Platform Careers
             </Link>
             <div className='flex items-center gap-5 text-sm font-medium text-stone-700'>
-              <Link href='/vacancies' className='hover:text-emerald-700'>
-                Open positions
-              </Link>
               <Link href='/saved' className='hover:text-emerald-700'>
                 Saved jobs
               </Link>
